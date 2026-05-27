@@ -1,0 +1,283 @@
+<h1>Documento de Especificação Técnica e Funcional</h1>
+<h2>Ariaaster Companion App</h2>
+<p style="line-height: 1.25;"><strong>Versão:</strong> 1.0<br><strong>Objetivo:</strong> Orientar o desenvolvimento de
+    um aplicativo mobile/web para automação e gerenciamento de fichas do RPG Ariaaster, eliminando cálculos complexos em
+    papel e simplificando a experiência para veteranos e jogadores novatos.</p>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>1. Visão Geral do Aplicativo</h2>
+<p style="line-height: 1.25;">O <strong>Ariaaster Companion App</strong> funcionará como um assistente digital focado na
+    automação de regras. O RPG Ariaaster possui mecânicas densas de sobrevivência, ramificações biológicas profundas e
+    progressões independentes. Para quem nunca jogou, o papel se torna um obstáculo devido ao volume de tabelas de
+    consulta cruzada. O aplicativo transforma essas consultas em processos invisíveis e automáticos de
+    <em>back-end</em>.</p>
+
+<h3>Pilares de Design</h3>
+<ul>
+    <li style="line-height: 1.25;"><strong>Simplicidade Guiada:</strong> O fluxo de criação de personagem funcionará no
+        formato <em>Wizard</em> (passo a passo), impedindo escolhas ilegais ou distribuição incorreta de pontos.</li>
+    <li style="line-height: 1.25;"><strong>Reatividade em Tempo Real:</strong> Alterar o status de fome ou sede
+        recalcula instantaneamente os modificadores de atributos e testes vinculados.</li>
+    <li style="line-height: 1.25;"><strong>Interface Adaptativa:</strong> Termos mecânicos e cores da interface se
+        transformam com base na raça escolhida (ex: robôs não visualizam barras de "Mana" ou "Fome").</li>
+</ul>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>2. Fluxo Guiado de Criação de Personagem (Wizard)</h2>
+<p style="line-height: 1.25;">Para introduzir um jogador novato sem assustá-lo com o livro de regras, a criação seguirá
+    estritamente a seguinte ordem de telas:</p>
+<ol>
+    <li style="line-height: 1.25;"><strong>Conceito Inicial:</strong> Entrada de dados textuais (Nome do Personagem,
+        Nome do Jogador, Alinhamento).</li>
+    <li style="line-height: 1.25;"><strong>Escolha de Raça e Espécie:</strong> Seleção em cascata (Hierarquia
+        Biológica).</li>
+    <li style="line-height: 1.25;"><strong>Escolha de Classe e Estirpe:</strong> Definição da carreira mecânica e
+        histórico de habilidades.</li>
+    <li style="line-height: 1.25;"><strong>Distribuição de Atributos:</strong> Alocação usando Matriz Fixa ou Compra de
+        Pontos (travado em 27 pontos).</li>
+    <li style="line-height: 1.25;"><strong>Customização Fina:</strong> Escolha obrigatória de exatamente 3 Talentos e 3
+        Defeitos.</li>
+</ol>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>3. Arquitetura de Dados: Mecânicas e Automações Básicas</h2>
+
+<h3>3.1. Atributos e Modificadores</h3>
+<p style="line-height: 1.25;">O sistema baseia-se em 8 Atributos Principais: <strong>Força (FOR), Destreza (DES),
+        Constituição (CON), Inteligência (INT), Sabedoria (SAB), Carisma (CAR), Agilidade (AGL) e Espírito
+        (ESP)</strong>. O valor bruto do atributo gera um modificador matemático fixo que é usado nos testes:</p>
+
+<p
+    style="line-height: 1.25; font-family: monospace; background: #f5f5f5; padding: 10px; border-left: 3px solid #0066cc;">
+    Modificador = ArredondarParaBaixo((Valor_Atributo - 10) / 2)</p>
+
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+    <thead>
+        <tr style="background: #0066cc; color: white;">
+            <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Valor Bruto</th>
+            <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Modificador no App</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">8 – 9</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd; font-weight: bold; color: #cc0000;">-1
+            </td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">10 – 11</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd; font-weight: bold;">0</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">12 – 13</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd; font-weight: bold; color: #008800;">+1
+            </td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">14 – 15</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd; font-weight: bold; color: #008800;">+2
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>3.2. Status Base (Combate)</h3>
+<p style="line-height: 1.25;">Na criação, o app deve fornecer um botão para rolar os dados iniciais ou permitir inserção
+    manual do mestre:</p>
+<ul>
+    <li style="line-height: 1.25;"><strong>Vida (HP / PR):</strong> Rolagem inicial de <strong>1d10</strong>.</li>
+    <li style="line-height: 1.25;"><strong>Energia (MP / EP):</strong> Rolagem inicial de <strong>1d20</strong>.</li>
+    <li style="line-height: 1.25;"><strong>Ataque (ATK):</strong> Rolagem inicial de <strong>1d8</strong>. (Subdividido
+        em Físico, Mágico, Psíquico, Espiritual).</li>
+    <li style="line-height: 1.25;"><strong>Defesa (DEF):</strong> Rolagem inicial de <strong>1d12</strong>. (Absorção
+        fixa de dano bruto).</li>
+</ul>
+
+<h3>3.3. Atributos Derivados (Calculados a cada 2 pontos de Atributos Base)</h3>
+<ul>
+    <li style="line-height: 1.25;"><strong>Razão (Sanidade):</strong> +1 ponto para cada 2 pontos combinados de SAB e
+        INT.</li>
+    <li style="line-height: 1.25;"><strong>Ambição (Determinação):</strong> +1 ponto para cada 2 pontos combinados de
+        CAR e ESP.</li>
+    <li style="line-height: 1.25;"><strong>Carga (Inventário):</strong> +1 ponto para cada 2 pontos combinados de CON e
+        FOR (Cada ponto = 25kg de capacidade).</li>
+    <li style="line-height: 1.25;"><strong>Velocidade (Deslocamento):</strong> +1 ponto para cada 2 pontos combinados de
+        DES e AGL (Define o movimento em metros).</li>
+</ul>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>4. Mapeamento Lógico do Sistema de Raças e Espécies</h2>
+<p style="line-height: 1.25;">Ariaaster usa uma estrutura hierárquica complexa. O aplicativo gerencia isso através de
+    tags automáticas de bônus e travas visuais.</p>
+
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+    <thead>
+        <tr style="background: #0066cc; color: white;">
+            <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Macro Raça</th>
+            <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Exemplos de Espécies / Variantes</th>
+            <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Automação do Back-end no App</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Divina / Infernal</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Celestial, Damon, Semideuses, Deuses</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Injeta automaticamente bônus brutos na criação:
+                Celestial/Damon ganham +15 HP; Deuses ganham +5 ATK.</td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Arcana / Espectral</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Vampiro, Espectro, Banshee, Licantropo</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Aplica fraquezas de ambiente. Ex: Tag [Exposto ao Sol]
+                ativa no Vampiro deduz HP por turno automaticamente. Lobisomem abre submenu de 3 variantes biológicas.
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Tecnológica / Minerion</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Robô, Cyborg, Golem (Natural/Artificial)</td>
+            <td style="padding: 10px; border: 1px solid #ddd;"><strong>Muda a Interface:</strong> Altera os nomes das
+                variáveis na tela de HP para PR (Pontos de Resistência) e de MP para EP (Energia). Desativa barras de
+                Fome/Sede/Cansaço. Omite campos de filiação na biografia.</td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Bestial</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Fera (Alados, Aracnas, Felians, Lupys, etc.)</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Abre uma lista interna de 10 subtipos biológicos.
+                Adiciona permanentemente +4 em Atletismo, Natação e Escala, injetando imunidades específicas por subtipo
+                (ex: Aracnas = imune a Veneno).</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Fungy / Flora</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Onisca, Fitóide, Mandrágora, Sanguinária</td>
+            <td style="padding: 10px; border: 1px solid #ddd;">Trava a barra de Fome em 0 (imunes à degradação por
+                fome). Adiciona botões de habilidades de área na tela de combate (ex: Vapor Tóxico da Onisca calculando
+                área de 7x7m).</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>5. Sistema Vital e de Sobrevivência (Mecânica Ativa de Sessão)</h2>
+<p style="line-height: 1.25;">Esta seção é o núcleo de utilidade do aplicativo durante o jogo de tabuleiro ou mesa. No
+    papel, controlar isso exige rasurar a ficha constantemente. No app, o painel de sobrevivência contará com botões
+    rápidos de incremento (+ / -).</p>
+
+<h3>5.1. Barras de Degradação (Cansaço, Fome e Sede)</h3>
+<p style="line-height: 1.25;">Acumulam de 0 a 10 pontos. O aplicativo monitora os valores e aplica redutores de forma
+    invisível nos testes de atributos específicos:</p>
+<ul>
+    <li style="line-height: 1.25;"><strong>Cansaço elevado:</strong> Reduz automaticamente testes baseados em CAR, INT,
+        SAB e ESP.</li>
+    <li style="line-height: 1.25;"><strong>Fome elevada:</strong> Reduz automaticamente testes baseados em CON e FOR.
+    </li>
+    <li style="line-height: 1.25;"><strong>Sede elevada:</strong> Reduz automaticamente testes baseados em AGL e DES.
+    </li>
+</ul>
+
+<h3>5.2. Escala de Penalidades por Pontos Acumulados</h3>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+    <thead>
+        <tr style="background: #cc0000; color: white;">
+            <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Pontos na Barra</th>
+            <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Penalidade nos Testes Relacionados
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">1 a 2 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-1</td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">3 a 4 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-2</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">5 a 6 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-3</td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">7 a 8 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-4</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">9 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-5</td>
+        </tr>
+        <tr style="background: #f9f9f9;">
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">10 pontos</td>
+            <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">-6 (Estado Crítico / Risco de Morte)
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>5.3. Interação com Defeitos Adquiridos</h3>
+<p style="line-height: 1.25;">Se o jogador possuir certos defeitos na ficha, as barras de sobrevivência disparam travas
+    lógicas severas ao cruzarem a linha de <strong>6 pontos</strong>:</p>
+<ul>
+    <li style="line-height: 1.25;"><strong>Defeito [Desnutrido]:</strong> Fome &gt; 6 $\rightarrow$ O aplicativo
+        bloqueia completamente o botão de ação "Atacar" e adiciona a condição de debuff <em>Fraqueza</em>.</li>
+    <li style="line-height: 1.25;"><strong>Defeito [Uva Passa]:</strong> Sede &gt; 6 $\rightarrow$ O aplicativo bloqueia
+        todas as ações extras de "Defesa" e sinaliza o status <em>Fadiga</em>.</li>
+    <li style="line-height: 1.25;"><strong>Defeito [Bobão]:</strong> Razão &lt; 6 $\rightarrow$ A interface esconde
+        temporariamente a aba de habilidades avançadas e magias do jogador, simulando perda de memória em surto.</li>
+</ul>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>6. Customizações, Facções e Progressão de Rankings</h2>
+
+<h3>6.1. Talentos (Vantagens)</h3>
+<p style="line-height: 1.25;">O app limita a seleção inicial em 3. Ele valida os pré-requisitos de forma inteligente:
+</p>
+<ul>
+    <li style="line-height: 1.25;">O talento <em>Carismático</em> só fica clicável se o valor de CAR for $\ge 17$.</li>
+    <li style="line-height: 1.25;">O talento <em>Veloz</em> exige velocidade de deslocamento $\ge 17$ e adiciona
+        permanentemente +3 em Atletismo e uma flag visual na tela de combate:
+        <code>[Ação Extra de Defesa Disponível]</code>.</li>
+    <li style="line-height: 1.25;">O app inclui uma aba de "Feitos em Campanha" para liberar talentos conquistados em
+        jogo (ex: <em>Benevolente</em>, ao marcar que doou as 5 pecúnias exigidas). Caso o limite de 3 seja estourado, o
+        app oferece um botão de conversão automática para rolar o dado e somar XP de descarte.</li>
+</ul>
+
+<h3>6.2. Guildas e Economia</h3>
+<p style="line-height: 1.25;">A filiação do personagem altera a matemática financeira do inventário. Ao registrar
+    recompensas de missões ganhas na mesa, o aplicativo faz o cálculo automático baseado na patente:</p>
+<ul>
+    <li style="line-height: 1.25;"><strong>Guilda dos Mercenários (Rank F):</strong> Aplica multiplicador automático de
+        <code>1.10x</code> em todas as pecúnias recebidas.</li>
+    <li style="line-height: 1.25;"><strong>Guilda dos Mercenários (Rank D):</strong> Multiplicador sobe para
+        <code>1.15x</code> e injeta +2 de bônus fixo em Ataque Físico.</li>
+    <li style="line-height: 1.25;">O app também gerencia descontos de comércio específicos de estirpes (ex: Arqueiro
+        Mercenário recebe 25% de desconto em mercados).</li>
+</ul>
+
+<h3>6.3. Sistema de Progressão por Quatro Rankings Independentes</h3>
+<p style="line-height: 1.25;">À medida que o jogador ganha experiência geral (nível de 0 a 100), ele sobe degraus em
+    quatro frentes de prestígio. O aplicativo deve disparar bônus massivos e permanentes ao atingir os gatilhos de nível
+    (a partir do nível 5/6, ignorando o nível inicial 0):</p>
+<ul>
+    <li style="line-height: 1.25;"><strong>Rank de Combate:</strong> Sobe patentes e adiciona <strong>+20 em
+            DEF</strong> permanente por rank.</li>
+    <li style="line-height: 1.25;"><strong>Rank de Ameaça:</strong> Sobe patentes e adiciona <strong>+15 em ATK</strong>
+        permanente por rank.</li>
+    <li style="line-height: 1.25;"><strong>Rank de Guilda:</strong> Sobe patentes e adiciona <strong>+30 em
+            HP/RP</strong> permanente por rank.</li>
+    <li style="line-height: 1.25;"><strong>Rank de Magia:</strong> Sobe patentes, adiciona <strong>+25 em MP/EP</strong>
+        permanente por rank e expande o limite do nível das magias utilizáveis na aba de conjuração (teto até nível 20).
+    </li>
+</ul>
+
+<hr style="border: 0; height: 1px; background: #e0e0e0; margin: 20px 0;">
+
+<h2>7. Conclusão da Fase de Planejamento</h2>
+<p style="line-height: 1.25;">Este documento amarra todas as regras de negócio de Ariaaster. Com essa modelagem
+    estruturada, o aplicativo garante um ambiente intuitivo onde o jogador se preocupa apenas com as decisões narrativas
+    e o combate, deixando toda a carga pesada de matemática e gerenciamento de sobrevivência a cargo do processamento do
+    sistema.</p>
